@@ -138,9 +138,12 @@ public class ClassPathXmlApplicationContext extends AbstractXmlApplicationContex
 			String[] configLocations, boolean refresh, @Nullable ApplicationContext parent)
 			throws BeansException {
 
+		// 获取 resourcePatternResolver
 		super(parent);
+		// configLocations 里面存放的是 xml 配置文件的路径
 		setConfigLocations(configLocations);
 		if (refresh) {
+			// refresh 默认为 true
 			refresh();
 		}
 	}

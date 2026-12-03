@@ -124,10 +124,12 @@ public abstract class AbstractRefreshableApplicationContext extends AbstractAppl
 			closeBeanFactory();
 		}
 		try {
+			// 创建 spring 容器
 			DefaultListableBeanFactory beanFactory = createBeanFactory();
 			beanFactory.setSerializationId(getId());
 			beanFactory.setApplicationStartup(getApplicationStartup());
 			customizeBeanFactory(beanFactory);
+			// 将 xml 配置解析成 BeanDefinition 对象
 			loadBeanDefinitions(beanFactory);
 			this.beanFactory = beanFactory;
 		}

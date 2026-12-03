@@ -556,9 +556,15 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 			StartupStep contextRefresh = this.applicationStartup.start("spring.context.refresh");
 
 			// Prepare this context for refreshing.
+			// 1. 记录开始启动的时间 startupDate
+			// 2. 标记容器状态为 active
+			// 3. 获取 Environment 环境变量对象
+			// 4. 初始化 earlyApplicationListeners 和 applicationListeners 监听器
 			prepareRefresh();
 
 			// Tell the subclass to refresh the internal bean factory.
+			// 1. 创建 DefaultListableBeanFactory ---> spring 容器
+			// 2. 将 xml 配置解析成 BeanDefinition 对象
 			ConfigurableListableBeanFactory beanFactory = obtainFreshBeanFactory();
 
 			// Prepare the bean factory for use in this context.
@@ -570,8 +576,10 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 
 				StartupStep beanPostProcess = this.applicationStartup.start("spring.context.beans.post-process");
 				// Invoke factory processors registered as beans in the context.
+				// 调用 BeanFactoryPostProcessor 增强方法回调
 				invokeBeanFactoryPostProcessors(beanFactory);
 				// Register bean processors that intercept bean creation.
+				// 初始化 BeanPostProcessor
 				registerBeanPostProcessors(beanFactory);
 				beanPostProcess.end();
 

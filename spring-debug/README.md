@@ -1,8 +1,9 @@
 # Spring Framework 源码调试模块
 
-本模块用于本地调试 Spring Framework 5.3.39 源码，当前包含一个示例：
+本模块用于本地调试 Spring Framework 5.3.39 源码，当前包含两个示例：
 
 - `ClassPathXmlApplicationContextTest`：通过 `ClassPathXmlApplicationContext` 以 XML 方式创建容器
+- `AnnotationConfigApplicationContextTest`：通过 `AnnotationConfigApplicationContext` 以注解方式创建容器（`spring-debugannotation` 包下）
 
 ## 环境要求
 
@@ -22,8 +23,7 @@
 ./gradlew :spring-debug:compileJava
 ```
 
-## 排查记录
+## 学习资料
 
-搭建过程中遇到的编译失败问题及完整排查过程，见：
-
-[2026-11-22-spring源码编译失败问题排查.md](note/2026-11-22-spring源码编译失败问题排查.md)
+- [Spring 源码学习路线](note/2026-12-03-Spring源码学习路线.md)——五阶段规划，含断点地图与验收标准
+- [2026-11-22-spring源码编译失败问题排查.md](note/2026-11-22-spring源码编译失败问题排查.md)——搭建过程中的编译失败排查记录
