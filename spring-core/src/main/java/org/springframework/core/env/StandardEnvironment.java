@@ -94,8 +94,12 @@ public class StandardEnvironment extends AbstractEnvironment {
 	 */
 	@Override
 	protected void customizePropertySources(MutablePropertySources propertySources) {
+		// getSystemProperties() 获取的是 JVM 的配置参数
+		// 例如: -Dspring.profiles.active=dev
 		propertySources.addLast(
 				new PropertiesPropertySource(SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME, getSystemProperties()));
+		// getSystemEnvironment() 获取的是 操作系统环境变量配置
+		// 例如win11, 数据来源是当前操作系统的 系统环境变量和用户环境变量,以及启动 java 进程时，由父进程传递的其它环境变量
 		propertySources.addLast(
 				new SystemEnvironmentPropertySource(SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, getSystemEnvironment()));
 	}

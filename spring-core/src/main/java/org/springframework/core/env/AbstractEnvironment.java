@@ -627,6 +627,7 @@ public abstract class AbstractEnvironment implements ConfigurableEnvironment {
 
 	@Override
 	public String resolveRequiredPlaceholders(String text) throws IllegalArgumentException {
+		// propertyResolver 为 PropertySourcesPropertyResolver
 		return this.propertyResolver.resolveRequiredPlaceholders(text);
 	}
 
