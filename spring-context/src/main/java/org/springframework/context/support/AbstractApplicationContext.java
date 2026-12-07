@@ -353,6 +353,7 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 	 * a custom {@link ConfigurableEnvironment} implementation.
 	 */
 	protected ConfigurableEnvironment createEnvironment() {
+		// 这里持有的 propertyResolver 对象是 PropertySourcesPropertyResolver
 		return new StandardEnvironment();
 	}
 
@@ -565,6 +566,7 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 			// Tell the subclass to refresh the internal bean factory.
 			// 1. 创建 DefaultListableBeanFactory ---> spring 容器
 			// 2. 将 xml 配置解析成 BeanDefinition 对象
+			// 3. 解析出的 beanDefinition 对象保存在 DefaultListableBeanFactory.beanDefinitionMap
 			ConfigurableListableBeanFactory beanFactory = obtainFreshBeanFactory();
 
 			// Prepare the bean factory for use in this context.
