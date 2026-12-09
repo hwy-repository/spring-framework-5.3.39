@@ -568,6 +568,12 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 			ConfigurableListableBeanFactory beanFactory = obtainFreshBeanFactory();
 
 			// Prepare the bean factory for use in this context.
+			// 将 beanFactory 处理成能被当前 ApplicationContext 使用的bean工厂
+			// 1. 设置类加载器，SpEl表达式解析器，资源解析器
+			// 2. 设置处理 Aware 的 BeanPostProcessor，用于实现了 Aware 接口的bean在初始化之前调用 setXX() 方法
+			// 3. 将 aware 接口配置到 ignoreDependencyInterface，对应的bean不适用普通的注入方式
+			// 4. 设置识别内部类的 BeanPostProcessor, ApplicationListenerDetector
+			// 5. 将 Environment 等对象设置到单例池中
 			prepareBeanFactory(beanFactory);
 
 			try {
@@ -596,6 +602,7 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 				registerListeners();
 
 				// Instantiate all remaining (non-lazy-init) singletons.
+				// 在这里完成 singleton 类型的非懒加载的 bean 的创建和初始化
 				finishBeanFactoryInitialization(beanFactory);
 
 				// Last step: publish corresponding event.
@@ -695,14 +702,21 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 	 */
 	protected void prepareBeanFactory(ConfigurableListableBeanFactory beanFactory) {
 		// Tell the internal bean factory to use the context's class loader etc.
+		// 设置类加载器
 		beanFactory.setBeanClassLoader(getClassLoader());
 		if (!shouldIgnoreSpel) {
+			// 设置 SpEl 表达式解析器，例如: @Value("#{...}") 占位符解析
 			beanFactory.setBeanExpressionResolver(new StandardBeanExpressionResolver(beanFactory.getBeanClassLoader()));
 		}
+		// 设置资源编辑器，例如将字符串转成 Resource
 		beanFactory.addPropertyEditorRegistrar(new ResourceEditorRegistrar(this, getEnvironment()));
 
 		// Configure the bean factory with context callbacks.
+		// 添加第一个 BeanPostProcessor，
+		// ApplicationContextAwareProcessor 内部持有当前 ClassPathXmlApplicationContext 对象的引用
+		// ApplicationContextAwareProcessor 内部会处理实现了 ApplicationContextAware，EnvironmentAware 等 Aware 接口的bean 的setXX() 方法的回调
 		beanFactory.addBeanPostProcessor(new ApplicationContextAwareProcessor(this));
+		// 添加 ignore 表示实现了这些接口的bean，后续依赖注入的时候不要按照普通依赖注入
 		beanFactory.ignoreDependencyInterface(EnvironmentAware.class);
 		beanFactory.ignoreDependencyInterface(EmbeddedValueResolverAware.class);
 		beanFactory.ignoreDependencyInterface(ResourceLoaderAware.class);
@@ -713,12 +727,14 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 
 		// BeanFactory interface not registered as resolvable type in a plain factory.
 		// MessageSource registered (and found for autowiring) as a bean.
+		// register 表示这些接口的依赖注入可以直接注入，注入的值就是当前 ClassPathXmlApplicationContext 对象
 		beanFactory.registerResolvableDependency(BeanFactory.class, beanFactory);
 		beanFactory.registerResolvableDependency(ResourceLoader.class, this);
 		beanFactory.registerResolvableDependency(ApplicationEventPublisher.class, this);
 		beanFactory.registerResolvableDependency(ApplicationContext.class, this);
 
 		// Register early post-processor for detecting inner beans as ApplicationListeners.
+		// 添加第二个 BeanPostProcessor ，用于识别内部类形式的监听器
 		beanFactory.addBeanPostProcessor(new ApplicationListenerDetector(this));
 
 		// Detect a LoadTimeWeaver and prepare for weaving, if found.
@@ -729,6 +745,7 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 		}
 
 		// Register default environment beans.
+		// 剩下的是将 几个对象放到单例池中
 		if (!beanFactory.containsLocalBean(ENVIRONMENT_BEAN_NAME)) {
 			beanFactory.registerSingleton(ENVIRONMENT_BEAN_NAME, getEnvironment());
 		}
