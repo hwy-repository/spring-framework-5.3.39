@@ -122,6 +122,7 @@ public abstract class AbstractRefreshableConfigApplicationContext extends Abstra
 	 * @see org.springframework.core.env.Environment#resolveRequiredPlaceholders(String)
 	 */
 	protected String resolvePath(String path) {
+		// 这里获取的是 StandardEnvironment
 		return getEnvironment().resolveRequiredPlaceholders(path);
 	}
 

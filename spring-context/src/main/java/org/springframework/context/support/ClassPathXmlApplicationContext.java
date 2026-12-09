@@ -140,7 +140,9 @@ public class ClassPathXmlApplicationContext extends AbstractXmlApplicationContex
 
 		// 获取 resourcePatternResolver
 		super(parent);
+		// Environment 对象在该方法链路中创建，实例化的是 StandardEnvironment
 		// configLocations 里面存放的是 xml 配置文件的路径
+		// 该方法的目的是将 configLocations 中的路径转成目标配置路径，而不会解析配置文件。例如: 路径中带了占位符，会将占位符解析成实际的数据
 		setConfigLocations(configLocations);
 		if (refresh) {
 			// refresh 默认为 true

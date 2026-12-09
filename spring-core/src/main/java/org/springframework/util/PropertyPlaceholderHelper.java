@@ -129,6 +129,7 @@ public class PropertyPlaceholderHelper {
 	protected String parseStringValue(
 			String value, PlaceholderResolver placeholderResolver, @Nullable Set<String> visitedPlaceholders) {
 
+		// this.placeholderPrefix 为 ${
 		int startIndex = value.indexOf(this.placeholderPrefix);
 		if (startIndex == -1) {
 			return value;
@@ -136,8 +137,10 @@ public class PropertyPlaceholderHelper {
 
 		StringBuilder result = new StringBuilder(value);
 		while (startIndex != -1) {
+			// 从尾部开始查询，获取与 startIndex 位置的 ${ 符号匹配的 } 结束符的 index
 			int endIndex = findPlaceholderEndIndex(result, startIndex);
 			if (endIndex != -1) {
+				// 截取出 第一个 ${ 与 最后一个 } 符号之间的内容
 				String placeholder = result.substring(startIndex + this.placeholderPrefix.length(), endIndex);
 				String originalPlaceholder = placeholder;
 				if (visitedPlaceholders == null) {
@@ -148,8 +151,11 @@ public class PropertyPlaceholderHelper {
 							"Circular placeholder reference '" + originalPlaceholder + "' in property definitions");
 				}
 				// Recursive invocation, parsing placeholders contained in the placeholder key.
+				// 截取出来的字符串循环调用占位符解析方法，解决的是占位符嵌套问题
+				// 例如 abc${def${abc}def}abc
 				placeholder = parseStringValue(placeholder, placeholderResolver, visitedPlaceholders);
 				// Now obtain the value for the fully resolved key...
+				// 使用截取出来的字符串作为key，解析对应的value todo 这里需要确认下value从哪里获取的
 				String propVal = placeholderResolver.resolvePlaceholder(placeholder);
 				if (propVal == null && this.valueSeparator != null) {
 					int separatorIndex = placeholder.indexOf(this.valueSeparator);
@@ -183,6 +189,7 @@ public class PropertyPlaceholderHelper {
 				visitedPlaceholders.remove(originalPlaceholder);
 			}
 			else {
+				// 没有找到对应的 } 结束符号，那么 ${ 不成对，直接返回当做普通字符使用
 				startIndex = -1;
 			}
 		}
