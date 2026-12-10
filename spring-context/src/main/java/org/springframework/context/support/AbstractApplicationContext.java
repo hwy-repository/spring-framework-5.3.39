@@ -593,6 +593,7 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 				invokeBeanFactoryPostProcessors(beanFactory);
 				// Register bean processors that intercept bean creation.
 				// 初始化 BeanPostProcessor
+				// 在这里面，会实例化 BeanDefinition 中类型未 BeanPostProcessor 的bean对象，然后保存到 beanFactory.beanPostProcessors
 				registerBeanPostProcessors(beanFactory);
 				beanPostProcess.end();
 
