@@ -76,6 +76,7 @@ final class PostProcessorRegistrationDelegate {
 		Set<String> processedBeans = new HashSet<>();
 
 		if (beanFactory instanceof BeanDefinitionRegistry) {
+			// DefaultListableBeanFactory 实现了 BeanDefinitionRegistry 接口
 			BeanDefinitionRegistry registry = (BeanDefinitionRegistry) beanFactory;
 			List<BeanFactoryPostProcessor> regularPostProcessors = new ArrayList<>();
 			List<BeanDefinitionRegistryPostProcessor> registryProcessors = new ArrayList<>();
@@ -84,10 +85,13 @@ final class PostProcessorRegistrationDelegate {
 				if (postProcessor instanceof BeanDefinitionRegistryPostProcessor) {
 					BeanDefinitionRegistryPostProcessor registryProcessor =
 							(BeanDefinitionRegistryPostProcessor) postProcessor;
+					// 如果是 BeanDefinitionRegistryPostProcessor 后置处理器，回调中支持动态注册 BeanDefinition
 					registryProcessor.postProcessBeanDefinitionRegistry(registry);
+					// 记录到 registryProcessors
 					registryProcessors.add(registryProcessor);
 				}
 				else {
+					// 其它的 beanFactoryPostProcessor 记录到  regularPostProcessors
 					regularPostProcessors.add(postProcessor);
 				}
 			}
@@ -155,6 +159,8 @@ final class PostProcessorRegistrationDelegate {
 
 		// Do not initialize FactoryBeans here: We need to leave all regular beans
 		// uninitialized to let the bean factory post-processors apply to them!
+		// 这里根据 bean 的类型获取对应 BeanFactoryPostProcessor 类型的bean
+		// MyBeanFactoryPostProcessor 名称在这里被获取
 		String[] postProcessorNames =
 				beanFactory.getBeanNamesForType(BeanFactoryPostProcessor.class, true, false);
 
@@ -193,8 +199,11 @@ final class PostProcessorRegistrationDelegate {
 		// Finally, invoke all other BeanFactoryPostProcessors.
 		List<BeanFactoryPostProcessor> nonOrderedPostProcessors = new ArrayList<>(nonOrderedPostProcessorNames.size());
 		for (String postProcessorName : nonOrderedPostProcessorNames) {
+			// 在调用 beanFactory.getBean() 之前，MyBeanFactoryPostProcessor bean对象还没有创建，执行完 getBean() 之后会创建 bean 对象
+			// 也就是说 BeanFactoryPostProcessor 类型的bean对象在这个阶段就被创建了
 			nonOrderedPostProcessors.add(beanFactory.getBean(postProcessorName, BeanFactoryPostProcessor.class));
 		}
+		// BeanFactoryPostProcess 对象创建完成后，在这里执行回调，处理 BeanDefinition 的后置逻辑
 		invokeBeanFactoryPostProcessors(nonOrderedPostProcessors, beanFactory);
 
 		// Clear cached merged bean definitions since the post-processors might have
@@ -319,6 +328,7 @@ final class PostProcessorRegistrationDelegate {
 	private static void invokeBeanFactoryPostProcessors(
 			Collection<? extends BeanFactoryPostProcessor> postProcessors, ConfigurableListableBeanFactory beanFactory) {
 
+		// BeanFactoryPostProcessor 的回调在这里被触发
 		for (BeanFactoryPostProcessor postProcessor : postProcessors) {
 			StartupStep postProcessBeanFactory = beanFactory.getApplicationStartup().start("spring.context.bean-factory.post-process")
 					.tag("postProcessor", postProcessor::toString);

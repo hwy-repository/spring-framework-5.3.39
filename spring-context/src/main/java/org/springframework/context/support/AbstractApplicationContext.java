@@ -580,11 +580,16 @@ public abstract class AbstractApplicationContext extends DefaultResourceLoader
 
 			try {
 				// Allows post-processing of the bean factory in context subclasses.
+				// 这里是留给子类扩展 beanFactory 的口子
 				postProcessBeanFactory(beanFactory);
 
 				StartupStep beanPostProcess = this.applicationStartup.start("spring.context.beans.post-process");
 				// Invoke factory processors registered as beans in the context.
 				// 调用 BeanFactoryPostProcessor 增强方法回调
+				// 在这个方法内部大致流程如下：
+				// 1. 将 BeanFactoryPostProcessor 类型的 BeanDefinition 找出来，根据类型找到对应bean的名称（此时bean对象还未创建）
+				// 2. 调用 beanFactory.getBean() 方法获取对应类型的bean对象，该方法内部会实例化bean对象
+				// 3. 回调 BeanFactoryPostProcessor
 				invokeBeanFactoryPostProcessors(beanFactory);
 				// Register bean processors that intercept bean creation.
 				// 初始化 BeanPostProcessor

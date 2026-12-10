@@ -7,4 +7,6 @@
 		<constructor-arg name="name" value="zhangsan_test"/>
 	</bean>
 
+	<bean name="MyBeanFactoryPostProcessor" class="com.example.spring.bfpp.MyBeanFactoryPostProcessor"/>
+
 </beans>
